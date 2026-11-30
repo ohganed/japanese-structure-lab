@@ -1,0 +1,18 @@
+import React,{useState,useEffect} from 'react';
+import {createRoot} from 'react-dom/client';
+import {copy,examples,paths,locales} from './data';
+import './style.css';
+type Lang=typeof locales[number];
+function App(){
+const [lang,setLang]=useState<Lang>(()=>{try{const x=localStorage.getItem('jsl-lang');return locales.includes(x as Lang)?x as Lang:'ja'}catch{return 'ja'}});
+const [tab,setTab]=useState(0),[form,setForm]=useState(0),[path,setPath]=useState(0),[part,setPart]=useState(0),[clause,setClause]=useState('彼が来た'),[nom,setNom]=useState(false),[topic,setTopic]=useState(0);
+const t=copy[lang];useEffect(()=>{document.documentElement.lang=lang;try{localStorage.setItem('jsl-lang',lang)}catch{}},[lang]);
+const topics=[['象は','鼻が','長い'],['日本は','山が','多い'],['今日は','風が','強い']];
+return <main><header><div className="row" aria-label="Language">{locales.map((l,i)=><button key={l} aria-pressed={lang===l} onClick={()=>setLang(l)}>{['日本語','English','Français','Русский'][i]}</button>)}</div><h1>{t.title}</h1><p>{t.sub}</p><p>{t.intro}</p><small>v0.1 · {t.status}</small></header><nav>{t.tabs.map((s,i)=><button key={i} aria-pressed={tab===i} onClick={()=>setTab(i)}>{s}</button>)}</nav>
+<section><h2>{t.tabs[tab]}</h2>
+{tab===0&&<><p>{t.formNote}</p><div className="row">{t.forms.map((s,i)=><button key={i} aria-pressed={form===i} onClick={()=>setForm(i)}>{s}</button>)}</div><div className="scroll"><table><thead><tr><th>Base</th>{t.forms.map((s,i)=><th key={i}>{s}</th>)}</tr></thead><tbody>{examples.map(e=><tr key={e.word}><td>{e.base}</td>{e.forms.map((s,i)=><td key={i} style={{background:form===i?'#e1f1e6':undefined}}>{e.base}<strong>{s.slice(e.base.length)}</strong></td>)}</tr>)}</tbody></table></div></>}
+{tab===1&&<><p>{t.chainNote}</p><div className="row">{paths.map((p,i)=><button key={i} aria-pressed={path===i} onClick={()=>{setPath(i);setPart(0)}}>{p.parts.join('')}</button>)}</div><p>{t.choose}</p><div className="row">{paths[path].parts.map((s,i)=><button className="tile" key={i} aria-pressed={part===i} onClick={()=>setPart(i)}>{s}</button>)}</div><p className="result">{paths[path].parts[part]} ← {paths[path].source[part]}</p><small>{t.counter}</small></>}
+{tab===2&&<><p>{t.sentenceNote}</p><select value={clause} onChange={e=>setClause(e.target.value)}>{['彼が来た','彼が本を読んだ','先生が日本語を教えている'].map(s=><option key={s}>{s}</option>)}</select><div className="row"><button aria-pressed={nom} onClick={()=>setNom(!nom)}>＋ こと</button></div><p className="result">{nom?<>私は［<span className="tile">{clause}こと</span>］を知っている。</>:clause+'。'}</p>{nom&&clause==='彼が来た'&&<small>{t.compare}: {t.translation[1]}</small>}</>}
+{tab===3&&<><p>{t.topicNote}</p><div className="row">{topics.map((s,i)=><button key={i} aria-pressed={topic===i} onClick={()=>setTopic(i)}>{s.join('')}</button>)}</div><div className="row" style={{marginTop:20}}>{topics[topic].map((s,i)=><div key={i}><div className="tile">{s}</div><small>{t.topic[i]}</small></div>)}</div>{topic===0&&<p>{t.compare}: {t.translation[0]}</p>}</>}
+</section><footer>Japanese Structure Lab · {t.status}</footer></main>}
+createRoot(document.getElementById('root')!).render(<App/>);
